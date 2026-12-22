@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- No network access at all: your picture is opened, drawn and saved inside this page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>ย่อรูปให้ไม่เกินขนาดที่กำหนด</title>
+<meta name="description" content="ย่อรูปให้ไม่เกิน 100 KB, 200 KB หรือขนาดที่เว็บกำหนด โดยให้ชัดที่สุดเท่าที่ทำได้ ทำงานในเครื่องของคุณ ไม่อัปโหลดรูป">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ย่อรูปให้ไม่เกินขนาดที่กำหนด">
+<meta property="og:description" content="ใส่รูป เลือกขนาดไฟล์ แล้วได้รูปที่ไม่เกินนั้น รูปไม่ถูกอัปโหลด">
+<meta property="og:url" content="https://thiraphat-ps-dev.github.io/photo-under-kb/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://thiraphat-ps-dev.github.io/photo-under-kb/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M16 7v12m-5-5 5 5 5-5M9 24h14' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+try { var t = localStorage.getItem('photo-under-kb:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f6f6f4;--card:#fff;--well:#ecece8;--border:#dcdcd7;--text:#191919;--muted:#5f5f5f;--accent:#1f6fca;--on:#fff;--accent-bg:#e6f0fc;
+  --bad:#b3261e;--warn:#7a4f00;--warn-bg:#fff4d6;--ok:#0b6b2a;
+  --sans:system-ui,-apple-system,"Segoe UI","Leelawadee UI","Noto Sans Thai",Thonburi,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--page:#111;--card:#191919;--well:#262626;--border:#363636;--text:#f2f2f2;--muted:#ababab;--accent:#6bacf5;--on:#0c1a2a;--accent-bg:#16263a;
+  --bad:#ff8a80;--warn:#ffcc4d;--warn-bg:#3a2f10;--ok:#7ddc95;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--page:#111;--card:#191919;--well:#262626;--border:#363636;--text:#f2f2f2;--muted:#ababab;--accent:#6bacf5;--on:#0c1a2a;--accent-bg:#16263a;
+  --bad:#ff8a80;--warn:#ffcc4d;--warn-bg:#3a2f10;--ok:#7ddc95;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.6 var(--sans);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:clamp(20px,5vw,44px) 16px 64px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.3;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 10px;line-height:1.4}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+.privacy{display:flex;gap:8px;align-items:center;margin:12px 0 0;color:var(--ok);font-size:15px}
+.privacy svg{flex:none}
+.tools{display:flex;gap:8px;flex:none}
+.icon{height:44px;min-width:44px;border-radius:10px;border:1px solid var(--border);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:14px}
+.btn{min-height:44px;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:8px 16px;cursor:pointer}
+.btn:hover,.icon:hover{background:var(--well)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.drop{margin-top:24px;background:var(--card);border:2px dashed var(--border);border-radius:16px;padding:clamp(36px,9vw,80px) 20px;text-align:center}
+body.over .drop,body.over .stagebox{border-color:var(--accent);background:var(--accent-bg)}
+.drop svg{color:var(--accent)}
+.drop p{margin:8px 0 16px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.drop .row{justify-content:center}
+.err{color:var(--bad);margin:12px 0 0}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.panel>:last-child{margin-bottom:0}
+label.f{display:block;margin:12px 0 4px;font-size:15px}
+input[type=text]{width:100%;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--page);padding:8px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--border);background:var(--page);border-radius:999px;padding:5px 12px;min-height:36px;font-size:14px;cursor:pointer}
+.chips button:hover{background:var(--well)}
+.chips button[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.check{display:flex;gap:10px;align-items:center;min-height:40px;margin-top:8px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--accent);min-height:32px;font-size:15px}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent)}
+.sw{display:flex;gap:8px;margin-top:4px}
+.sw label{flex:1;cursor:pointer}
+.sw input{position:absolute;opacity:0}
+.sw span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--border);border-radius:10px;font-size:14px}
+.sw span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.sw input:checked+span{border-color:var(--accent);background:var(--accent-bg)}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.save{display:grid;gap:8px}
+ul{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+.status{min-height:24px;margin:8px 0 0;font-size:14px;color:var(--ok)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:inherit}
+.target{margin-top:24px}
+.own{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.own input{width:110px!important}
+select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--page);padding:0 10px}
+.target .chips button{min-height:44px;padding:6px 18px;font-size:16px}
+.drop{margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:8px}
+.item{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{height:220px;background:var(--well);display:grid;place-items:center}
+.pic img{display:block;max-width:100%;max-height:220px}
+.info{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1}
+.nm{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sizes{margin:2px 0 0;font-size:18px}.sizes b{color:var(--ok)}
+.info .hint{margin:2px 0 0}.info .warn{margin:8px 0 0}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 data-i="title"></h1>
+      <p class="lede" data-i="lede"></p>
+      <p class="privacy"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 2.5 3.8v3.9c0 3.2 2.3 5.9 5.5 6.8 3.2-.9 5.5-3.6 5.5-6.8V3.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m5.6 8 1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="privacy"></span></p>
+    </div>
+    <div class="tools">
+      <button class="icon" id="lang" type="button"></button>
+      <button class="icon" id="theme" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+
+  <section class="panel target">
+    <h2><label for="num" data-i="limit"></label></h2>
+    <div class="chips" id="chips"></div>
+    <div class="own"><span data-i="own"></span><input type="text" inputmode="decimal" id="num" maxlength="7" autocomplete="off"><select id="unit"><option>KB</option><option>MB</option></select></div>
+    <p class="err" id="numerr" role="alert" hidden data-i="numerr"></p>
+  </section>
+
+  <section class="drop" id="drop">
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3-2.5 4.5 4"/></svg>
+    <p data-i="dropText"></p>
+    <button class="btn primary" type="button" id="pick" data-i="pick"></button>
+  </section>
+  <p class="err" id="err" role="alert" hidden></p>
+
+  <section id="work" hidden>
+    <div class="bar">
+      <button class="btn primary" type="button" id="share" hidden></button>
+      <button class="btn primary" type="button" id="all"></button>
+      <button class="btn" type="button" id="add" data-i="add"></button>
+      <button class="btn" type="button" id="clear" data-i="clear"></button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="list" id="list"></div>
+  </section>
+  <p class="hint" data-i="note"></p>
+  <footer><span data-i="made"></span><a href="https://thiraphat-ps-dev.github.io/thira-tools/#everyone" data-i="more"></a><a href="https://github.com/thiraphat-ps-dev/photo-under-kb" data-i="source"></a></footer>
+</main>
+<script>
+(function () {
+'use strict';
+var T = {
+  th: {
+    title: 'ย่อรูปให้ไม่เกินขนาดที่กำหนด', lede: 'เว็บบอกว่ารูปต้องไม่เกิน 200 KB? เลือกขนาด ใส่รูป แล้วได้รูปที่ชัดที่สุดเท่าที่ขนาดนั้นจะให้ได้',
+    privacy: 'รูปอยู่ในเครื่องของคุณ ไม่ถูกอัปโหลดไปไหน', limit: 'รูปต้องไม่เกิน', own: 'หรือใส่เอง', numerr: 'ใส่ตัวเลขตั้งแต่ 5 KB ถึง 50 MB',
+    dropText: 'ถ่ายรูปหรือเลือกรูป เลือกได้สูงสุด 20 รูป', pick: 'เลือกรูป', add: 'เพิ่มรูป', clear: 'เริ่มใหม่',
+    save: 'บันทึก', saveOne: 'บันทึกรูป', saveAll: 'บันทึกทั้งหมด (ZIP)', share: 'ส่งต่อหรือเก็บลงเครื่อง', remove: 'เอาออก',
+    work: 'กำลังย่อ…', keep: 'ไฟล์เดิมไม่เกินอยู่แล้ว ใช้ได้เลย', tiny: 'รูปเล็กลงมาก ถ้ามีตัวหนังสือให้เช็กว่ายังอ่านออก', fail: 'ย่อให้เล็กขนาดนี้ไม่ได้', px: 'พิกเซล',
+    bad: 'เปิดไฟล์นี้ไม่ได้: ', heic: ' (ไฟล์ HEIC จาก iPhone: เปิดหน้านี้บน iPhone หรือแปลงเป็น JPG ก่อน)', max: 'ใส่ได้สูงสุด 20 รูป', saved: 'บันทึกแล้ว: ', failed: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง',
+    note: 'รูปที่ย่อแล้วเป็นไฟล์ JPG ส่วนรูปที่ไม่เกินอยู่แล้วใช้ไฟล์เดิม ถ้าปรับความคมชัดอย่างเดียวไม่พอ จะลดความกว้างและความสูงด้วย ไฟล์เดิมของคุณไม่ถูกแก้ไข',
+    made: 'ใช้ฟรี เปิดเผยโค้ด (MIT)', more: 'เครื่องมืออื่น', source: 'ดูโค้ด', langLabel: 'Switch to English', themeLabel: 'สลับโหมดสว่างหรือมืด', zip: 'รูปย่อแล้ว'
+  },
+  en: {
+    title: 'Photo Under X KB', lede: 'A website wants a photo under 200 KB? Pick the limit, add your photos, and get the sharpest version that fits.',
+    privacy: 'Your photos stay on your device. Nothing is uploaded.', limit: 'The photo must be under', own: 'or type it', numerr: 'Enter a size from 5 KB to 50 MB',
+    dropText: 'Take a photo or choose up to 20.', pick: 'Choose photos', add: 'Add photos', clear: 'Start over',
+    save: 'Save', saveOne: 'Save photo', saveAll: 'Save all (ZIP)', share: 'Share or save to phone', remove: 'Remove',
+    work: 'Shrinking…', keep: 'The original already fits. Use it as it is.', tiny: 'This got much smaller. If it has text, check that you can still read it.', fail: 'Could not make it this small', px: 'pixels',
+    bad: 'Could not open: ', heic: ' (HEIC photo from an iPhone: open this page on the iPhone, or convert it to JPG first)', max: 'You can add up to 20 photos.', saved: 'Saved: ', failed: 'Could not save. Please try again.',
+    note: 'Shrunk photos are JPG files; photos that already fit are left as they are. When lowering the quality is not enough, the width and height are reduced too. Your original file is not changed.',
+    made: 'Free and open source (MIT)', more: 'More tools', source: 'Source', langLabel: 'เปลี่ยนเป็นภาษาไทย', themeLabel: 'Switch between light and dark', zip: 'photos'
+  }
+};
+var $ = function (id) { return document.getElementById(id); };
+var store = { get: function (k) { try { return localStorage.getItem('photo-under-kb:' + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('photo-under-kb:' + k, v); } catch (e) {} } };
+var lang = store.get('lang') === 'en' ? 'en' : 'th', L = T[lang];
+// 1 KB counts as 1,000 bytes here, so the file passes whether a site counts 1,000 or 1,024.
+var CHIPS = [100, 200, 500, 1000, 2000], MAX = 20, AREA = 16e6, HIGH = .92, LOW = .6;
+var limit = +store.get('limit') || 200, items = [], run = 0, busy = false;
+
+function size(b) { return b >= 1e6 ? (b / 1e6).toFixed(b >= 1e7 ? 1 : 2) + ' MB' : Math.ceil(b / 1000) + ' KB'; }
+function limitName() { return limit >= 1000 ? limit / 1000 + 'MB' : limit + 'KB'; }
+
+/* ---------- fitting ---------- */
+function decode(file) {
+  return new Promise(function (ok, no) {
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function () { im.naturalWidth ? ok({ im: im, u: u }) : (URL.revokeObjectURL(u), no(new Error('empty'))); };
+    im.onerror = function () { URL.revokeObjectURL(u); no(new Error('decode')); };
+    im.src = u;
+  });
+}
+function draw(src, sw, sh, w, h) {
+  // Halve in steps: one big jump skips pixels and makes text jagged in some browsers.
+  var c, g, tw, th;
+  do {
+    tw = Math.max(w, Math.ceil(sw / 2)); th = Math.max(h, Math.ceil(sh / 2));
+    if (tw === sw && th === sh) { tw = w; th = h; }
+    var n = document.createElement('canvas'); n.width = tw; n.height = th; g = n.getContext('2d');
+    if (!g) throw new Error('canvas');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, tw, th); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, tw, th);
+    if (c) c.width = c.height = 0;
+    c = src = n; sw = tw; sh = th;
+  } while (tw !== w || th !== h);
+  return c;
+}
+function encode(c, q) { return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('encode')); }, 'image/jpeg', q); }); }
+async function fit(file, max, stale) {
+  var d = await decode(file), W = d.im.naturalWidth, H = d.im.naturalHeight, c;
+  try {
+    if (/^image\/(jpeg|png)$/.test(file.type) && file.size <= max) return { blob: file, w: W, h: H, W: W, H: H, same: true };
+    var s = Math.min(1, Math.sqrt(AREA / (W * H)));
+    for (var i = 0; i < 30 && !stale(); i++) {
+      var w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+      if (c) c.width = c.height = 0;
+      c = draw(d.im, W, H, w, h);
+      var low = await encode(c, LOW);
+      if (low.size > max) { if (Math.max(w, h) < 24) return null; s *= Math.max(.25, Math.min(.95, Math.sqrt(max / low.size) * .98)); continue; }
+      var best = low, top = await encode(c, HIGH);
+      if (top.size <= max) best = top;
+      else for (var a = LOW, z = HIGH, k = 0; k < 5; k++) { var m = (a + z) / 2, b = await encode(c, m); if (b.size <= max) { best = b; a = m; } else z = m; }
+      return { blob: best, w: w, h: h, W: W, H: H };
+    }
+    return null;
+  } finally { URL.revokeObjectURL(d.u); if (c) c.width = c.height = 0; }
+}
+async function process() {
+  var me = ++run, stale = function () { return me !== run; }; busy = true;
+  items.forEach(function (it) { if (it.max !== limit) { it.state = 'work'; } show(it); }); bar();
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i]; if (it.state !== 'work') continue;
+    var r = null, max = limit; try { r = await fit(it.file, max * 1000, stale); } catch (e) { if (!stale()) { it.state = 'bad'; it.max = max; show(it); } if (stale()) return; continue; }
+    if (stale()) return;
+    it.res = r; it.max = max; it.state = r ? 'ok' : 'fail'; show(it);
+  }
+  var bad = items.filter(function (x) { return x.state === 'bad'; });
+  if (bad.length) { bad.forEach(drop); say(bad.map(function (x) { return L.bad + x.file.name + (/\.hei[cf]$/i.test(x.file.name) ? L.heic : ''); })); }
+  busy = false; bar();
+}
+function say(a) { var e = $('err'), old = e.hidden ? [] : e._a || []; e._a = old.concat(a); e.textContent = e._a.join(' · '); e.hidden = !e._a.length; }
+
+/* ---------- screen ---------- */
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function show(it) {
+  if (it.url && (!it.res || it.shown !== it.res.blob)) { URL.revokeObjectURL(it.url); it.url = null; }
+  if (!it.el) { it.el = el('article', 'item'); $('list').appendChild(it.el); }
+  var r = it.res, e = it.el, box = el('div', 'pic'), info = el('div', 'info'), acts = el('div', 'acts'), rm = el('button', 'btn', L.remove);
+  e.textContent = ''; e.setAttribute('aria-busy', String(it.state === 'work'));
+  info.appendChild(el('div', 'nm', it.file.name));
+  if (it.state === 'work') info.appendChild(el('p', 'hint', L.work));
+  else if (it.state === 'fail') info.appendChild(el('p', 'err', L.fail));
+  else if (r) {
+    var im = el('img'); im.alt = ''; im.src = it.url = it.url || URL.createObjectURL(r.blob); it.shown = r.blob; box.appendChild(im);
+    var p = el('p', 'sizes'); if (!r.same) { p.appendChild(el('span', '', size(it.file.size) + ' → ')); } p.appendChild(el('b', '', size(r.blob.size))); info.appendChild(p);
+    info.appendChild(el('p', 'hint', r.same ? L.keep : (r.w === r.W ? '' : r.W + ' × ' + r.H + ' → ') + r.w + ' × ' + r.h + ' ' + L.px));
+    if (!r.same && r.w < r.W && Math.max(r.w, r.h) < 700) info.appendChild(el('p', 'warn', L.tiny));
+    if (items.length > 1) { var s = el('button', 'btn', L.save); s.type = 'button'; s.setAttribute('aria-label', L.save + ' ' + it.file.name); s.onclick = function () { save(r.blob, names()[items.indexOf(it)]); }; acts.appendChild(s); }
+  }
+  rm.type = 'button'; rm.setAttribute('aria-label', L.remove + ' ' + it.file.name);
+  rm.onclick = function () { drop(it); items.forEach(show); bar(); (items.length ? $('add') : $('pick')).focus(); };
+  acts.appendChild(rm); info.appendChild(acts); e.appendChild(box); e.appendChild(info);
+}
+function drop(it) { var i = items.indexOf(it); if (i > -1) items.splice(i, 1); if (it.url) URL.revokeObjectURL(it.url); if (it.el) it.el.remove(); }
+function ready() { return items.filter(function (i) { return i.state === 'ok'; }); }
+function bar() {
+  var n = items.length; $('drop').hidden = n > 0; $('work').hidden = !n;
+  $('all').textContent = n > 1 ? L.saveAll : L.saveOne; $('share').textContent = L.share;
+  $('all').disabled = $('share').disabled = busy || !ready().length; $('add').disabled = n >= MAX;
+}
+function applyLang() {
+  L = T[lang]; document.documentElement.lang = lang; document.title = L.title;
+  document.querySelectorAll('[data-i]').forEach(function (e) { e.textContent = L[e.dataset.i]; });
+  $('lang').textContent = lang === 'th' ? 'EN' : 'ไทย'; $('lang').setAttribute('aria-label', L.langLabel); $('theme').setAttribute('aria-label', L.themeLabel);
+  $('unit').setAttribute('aria-label', 'KB / MB'); $('status').textContent = ''; $('err').hidden = true; items.forEach(show); bar();
+}
+function chips() { [].forEach.call($('chips').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === limit)); }); }
+function setLimit(v) { $('status').textContent = ''; $('numerr').hidden = true; if (v !== limit) { limit = v; store.set('limit', v); if (items.length) process(); } chips(); }
+CHIPS.forEach(function (v) {
+  var b = el('button', '', v >= 1000 ? v / 1000 + ' MB' : v + ' KB'); b.type = 'button'; b.dataset.v = v;
+  b.onclick = function () { $('num').value = ''; setLimit(v); }; $('chips').appendChild(b);
+});
+var timer;
+function typed() {
+  clearTimeout(timer);
+  timer = setTimeout(function () {
+    var t = $('num').value.trim().replace(',', '.'); if (!t) { $('numerr').hidden = true; return; }
+    var v = Math.floor(+t * ($('unit').value === 'MB' ? 1000 : 1));
+    if (!(v >= 5 && v <= 50000)) { $('numerr').hidden = false; return; }
+    setLimit(v);
+  }, 450);
+}
+$('num').oninput = $('unit').onchange = typed;
+if (CHIPS.indexOf(limit) < 0) { if (limit >= 5 && limit <= 50000) { $('num').value = limit; } else limit = 200; }
+
+/* ---------- files out ---------- */
+function names() {
+  var seen = {};
+  return items.map(function (it) {
+    var b = it.file.name.replace(/\.[^.]*$/, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'photo', n = it.res && it.res.same ? b : b + '-' + limitName(), k = n, i = 2;
+    while (seen[k.toLowerCase()]) k = n + '-' + i++; seen[k.toLowerCase()] = 1; return k + (it.res && it.res.blob.type === 'image/png' ? '.png' : '.jpg');
+  });
+}
+function save(blob, name) {
+  var a = el('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  $('status').textContent = L.saved + name + ' (' + size(blob.size) + ')';
+}
+var CRC = new Uint32Array(256).map(function (_, n) { for (var k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+function crc(d) { var c = -1; for (var i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+async function zip(files) {
+  var out = [], dir = [], pos = 0, dirSize = 0, enc = new TextEncoder(), t = new Date();
+  var time = t.getHours() << 11 | t.getMinutes() << 5 | t.getSeconds() >> 1, date = (t.getFullYear() - 1980) << 9 | (t.getMonth() + 1) << 5 | t.getDate();
+  for (var i = 0; i < files.length; i++) {
+    var d = new Uint8Array(await files[i].blob.arrayBuffer()), n = enc.encode(files[i].name), h = new DataView(new ArrayBuffer(30)), e = new DataView(new ArrayBuffer(46)), sum = crc(d);
+    h.setUint32(0, 0x04034b50, true); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true);
+    [[h, 4], [e, 6]].forEach(function (p) { var v = p[0], o = p[1]; v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, date, true); v.setUint32(o + 10, sum, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); });
+    e.setUint32(42, pos, true); out.push(h, n, d); pos += 30 + n.length + d.length; dir.push(e, n); dirSize += 46 + n.length;
+  }
+  var z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, files.length, true); z.setUint16(10, files.length, true); z.setUint32(12, dirSize, true); z.setUint32(16, pos, true);
+  return new Blob(out.concat(dir, [z]), { type: 'application/zip' });
+}
+function outputs() { var n = names(); return ready().map(function (it) { return { blob: it.res.blob, name: n[items.indexOf(it)] }; }); }
+$('all').onclick = async function () {
+  var o = outputs(); if (!o.length) return;
+  try { if (items.length === 1) save(o[0].blob, o[0].name); else save(await zip(o), L.zip + '-' + limitName() + '.zip'); } catch (e) { $('status').textContent = L.failed; }
+};
+$('share').onclick = async function () {
+  try { await navigator.share({ files: outputs().map(function (o) { return new File([o.blob], o.name, { type: o.blob.type }); }) }); }
+  catch (e) { if (e.name !== 'AbortError') $('status').textContent = L.failed; }
+};
+try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] })) { $('share').hidden = false; $('all').classList.remove('primary'); } } catch (e) {}
+
+/* ---------- wiring ---------- */
+function addFiles(files) {
+  files = [].slice.call(files); if (!files.length) return;
+  $('err').hidden = true; $('status').textContent = '';
+  if (items.length + files.length > MAX) say([L.max]);
+  files.slice(0, MAX - items.length).forEach(function (f) { items.push({ file: f, state: 'work' }); });
+  process();
+}
+$('pick').onclick = $('add').onclick = function () { $('file').click(); };
+$('file').onchange = function () { var f = [].slice.call(this.files); this.value = ''; addFiles(f); };
+$('clear').onclick = function () { run++; busy = false; items.slice().forEach(drop); $('err').hidden = true; $('status').textContent = ''; bar(); $('pick').focus(); };
+$('lang').onclick = function () { lang = lang === 'th' ? 'en' : 'th'; store.set('lang', lang); applyLang(); };
+$('theme').onclick = function () {
+  var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', r.dataset.theme);
+};
+addEventListener('dragover', function (e) { e.preventDefault(); document.body.classList.add('over'); });
+addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('over'); });
+addEventListener('drop', function (e) { e.preventDefault(); document.body.classList.remove('over'); addFiles(e.dataTransfer.files); });
+addEventListener('paste', function (e) { var f = [].filter.call(e.clipboardData.files, function (x) { return /^image\//.test(x.type); }); if (f.length) { e.preventDefault(); addFiles(f); } });
+chips(); applyLang();
+})();
+</script>
+</body>
+</html>
